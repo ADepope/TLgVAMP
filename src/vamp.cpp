@@ -26,7 +26,7 @@ vamp::vamp(int N, int M,  int Mt, double gam1, double gamw, int max_iter, double
     init_est(opt.get_init_est()), max_iter(max_iter), rho(rho), vars(vars), seed(opt.get_seed()),
     probs(probs), out_dir(out_dir), out_name(out_name), true_signal(true_signal),
     estimate_file(opt.get_estimate_file()), learn_vars(opt.get_learn_vars()), model(model),
-    gamma_damp(opt.get_gamma_damp()), gamw_damp(opt.get_gamw_damp()), sublinear_var(opt.get_sublinear_var()), tl_mask_missing(opt.get_tl_mask_missing()), use_maf_tl(opt.get_use_maf_tl()), gamma_hyper(opt.get_gamma_hyper()), use_freeze(opt.get_use_freeze()),
+    gamma_damp(opt.get_gamma_damp()), gamw_damp(opt.get_gamw_damp()), sublinear_var(opt.get_sublinear_var()), h2_proj(opt.get_h2_proj()), tl_mask_missing(opt.get_tl_mask_missing()), use_maf_tl(opt.get_use_maf_tl()), gamma_hyper(opt.get_gamma_hyper()), use_freeze(opt.get_use_freeze()),
     freeze_index_file(opt.get_freeze_index_file()), redglob(opt.get_redglob()), rank(rank),
     r1_add_info_file(opt.get_r1_add_info_file()), scheduler(opt.get_scheduler()),
     gam1_add_info(opt.get_gam1_add_info()), a_scale_start_iter(opt.get_a_scale_start_iter()),
@@ -73,7 +73,7 @@ vamp::vamp(int M, double gam1, double gamw, std::vector<double> true_signal, int
     true_signal(true_signal), model(opt.get_model()), redglob(opt.get_redglob()),
     init_est(opt.get_init_est()), use_freeze(opt.get_use_freeze()),
     freeze_index_file(opt.get_freeze_index_file()), estimate_file(opt.get_estimate_file()),
-    store_pvals(opt.get_store_pvals()), gamma_damp(opt.get_gamma_damp()), gamw_damp(opt.get_gamw_damp()), sublinear_var(opt.get_sublinear_var()), tl_mask_missing(opt.get_tl_mask_missing()), use_maf_tl(opt.get_use_maf_tl()), gamma_hyper(opt.get_gamma_hyper()), rank(rank),
+    store_pvals(opt.get_store_pvals()), gamma_damp(opt.get_gamma_damp()), gamw_damp(opt.get_gamw_damp()), sublinear_var(opt.get_sublinear_var()), h2_proj(opt.get_h2_proj()), tl_mask_missing(opt.get_tl_mask_missing()), use_maf_tl(opt.get_use_maf_tl()), gamma_hyper(opt.get_gamma_hyper()), rank(rank),
     use_lmmse_damp(opt.get_use_lmmse_damp()),
     scheduler(opt.get_scheduler()), r1_add_info_file(opt.get_r1_add_info_file()),
     gam1_add_info(opt.get_gam1_add_info()), a_scale_start_iter(opt.get_a_scale_start_iter()),
@@ -1306,12 +1306,48 @@ void vamp::updatePrior(int verbose = 1) {
 
     if (h2_prior > h2_target){
         double c = h2_target / h2_prior;
-        for (int j = 0; j < vars.size(); j++)
-            vars[j] *= c;
 
-        if (rank == 0)
-            std::cout << "[prior rescale] h2 " << h2_prior << " -> " << h2_target
-                      << " (scale " << c << ")" << std::endl;
+        int n_spike = 0;
+        for (int j = 0; j < vars.size(); j++)
+            if (vars[j] == 0) n_spike++;
+
+        if (h2_proj == 1 && n_spike != 1 && rank == 0)
+            std::cout << "[prior rescale] --h2-proj 1 needs exactly one zero-variance (spike) "
+                      << "component, found " << n_spike << "; using variance scaling" << std::endl;
+
+        if (h2_proj == 1 && n_spike == 1){
+            // Sparsity-aware projection (--h2-proj 1). Scaling every slab variance by c (the
+            // default below) keeps the learned mixture as dense as the EM made it and shrinks
+            // each effect instead -- in a sparse architecture that moves the prior away from
+            // "few large effects", the opposite of what the data calls for. Here the non-null
+            // weights are scaled by c and the removed mass goes to the spike, so the learned
+            // slab variances are kept and only the density drops. h2 lands exactly on target
+            // because the spike carries zero variance (S has no contribution from it), and
+            // the result is always a valid mixture: 0 < c < 1 keeps every weight in [0, 1].
+            double nonnull = 0.0;
+            for (int j = 0; j < probs.size(); j++){
+                if (vars[j] > 0){
+                    probs[j] *= c;
+                    nonnull += probs[j];
+                }
+            }
+            for (int j = 0; j < probs.size(); j++)
+                if (vars[j] == 0)
+                    probs[j] = 1.0 - nonnull;   // the merge step above leaves one spike, at 0
+
+            if (rank == 0)
+                std::cout << "[prior rescale] h2 " << h2_prior << " -> " << h2_target
+                          << " (non-null weight scale " << c << ", spike weight "
+                          << 1.0 - nonnull << ")" << std::endl;
+        }
+        else {
+            for (int j = 0; j < vars.size(); j++)
+                vars[j] *= c;
+
+            if (rank == 0)
+                std::cout << "[prior rescale] h2 " << h2_prior << " -> " << h2_target
+                          << " (scale " << c << ")" << std::endl;
+        }
     }
 }
 

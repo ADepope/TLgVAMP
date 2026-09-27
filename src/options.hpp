@@ -60,6 +60,7 @@ public:
     double get_gamma_damp() const { return gamma_damp; }
     double get_gamw_damp() const { return gamw_damp >= 0 ? gamw_damp : gamma_damp; }
     unsigned int get_sublinear_var() const { return sublinear_var; }
+    unsigned int get_h2_proj() const { return h2_proj; }
     unsigned int get_tl_mask_missing() const { return tl_mask_missing; }
     unsigned int get_use_maf_tl() const { return use_maf_tl; }
     double get_gamma_hyper() const { return gamma_hyper; }
@@ -144,6 +145,11 @@ private:
     // 0 = standard proportional-regime gam1 (exact current behaviour). 1 = sublinear-sparsity
     // variance message for gam1 (Takeuchi, arXiv:2512.03326, Alg. 1 line 13). See vamp.cpp.
     unsigned int sublinear_var = 0;
+    // How updatePrior() enforces the h2 cap when the learned prior implies more heritability
+    // than the noise model allows. 0 = scale every slab variance down (exact current
+    // behaviour). 1 = sparsity-aware projection: scale the non-null mixture weights down and
+    // return the removed mass to the spike, keeping slab variances as learned. See vamp.cpp.
+    unsigned int h2_proj = 0;
     // 1 = in the TL-LMMSE combination, skip source ancestries that carry no genotype data
     // at a SNP on the joint union panel, instead of letting them contribute a confident
     // zero. Default on: the old behaviour is a bug, not a modelling choice.

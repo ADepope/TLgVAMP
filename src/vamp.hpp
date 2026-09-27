@@ -48,6 +48,7 @@ private:
     double gamma_damp;
     double gamw_damp;
     unsigned int sublinear_var; // 0 = standard gam1; 1 = sublinear-sparsity gam1 (see infere())
+    unsigned int h2_proj;       // 0 = h2 cap scales slab variances; 1 = scales non-null weights (see updatePrior())
 
     std::string model;
     std::string out_dir;

@@ -457,6 +457,16 @@ void Options::read_command_line_options(int argc, char** argv) {
             sublinear_var = (unsigned int) v;
             ss << "--sublinear-var " << sublinear_var << "\n";
         }
+        else if (!strcmp(argv[i], "--h2-proj")){ // strcmp return 0 if both strings are identical
+            if (i == argc - 1) fail_if_last(argv, i);
+            int v = atoi(argv[++i]);
+            if (v != 0 && v != 1) {
+                std::cout << "FATAL  : option --h2-proj must be 0/1!\n";
+                exit(EXIT_FAILURE);
+            }
+            h2_proj = (unsigned int) v;
+            ss << "--h2-proj " << h2_proj << "\n";
+        }
         else if (!strcmp(argv[i], "--gamma-damp")){ // strcmp return 0 if both strings are identical
             if (i == argc - 1) fail_if_last(argv, i);
             gamma_damp = atof(argv[++i]);
