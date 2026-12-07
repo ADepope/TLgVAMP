@@ -1,0 +1,3 @@
+pop,role,bfile_train,pheno_train,bfile_tune,pheno_tune,bfile_test,pheno_test,covar_train,covar_tune,covar_test,sumstats
+POP_A,source,/path/to/POP_A_train,/path/to/POP_A_train.phen,/path/to/POP_A_tune,/path/to/POP_A_tune.phen,,,/path/to/POP_A_train.cov,/path/to/POP_A_tune.cov,,
+POP_B,target,/path/to/POP_B_train,/path/to/POP_B_train.phen,/path/to/POP_B_tune,/path/to/POP_B_tune.phen,/path/to/POP_B_test,/path/to/POP_B_test.phen,/path/to/POP_B_train.cov,/path/to/POP_B_tune.cov,/path/to/POP_B_test.cov,

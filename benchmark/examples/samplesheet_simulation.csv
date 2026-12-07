@@ -1,0 +1,6 @@
+pop,role,bfile_train,pheno_train,bfile_tune,pheno_tune,bfile_test,pheno_test,berisa_pop
+EUR,source,/path/to/EUR_train,/path/to/EUR_train.phen,/path/to/EUR_tune,/path/to/EUR_tune.phen,/path/to/EUR_test,/path/to/EUR_test.phen,EUR
+AFR,target,/path/to/AFR_train,/path/to/AFR_train.phen,/path/to/AFR_tune,/path/to/AFR_tune.phen,/path/to/AFR_test,/path/to/AFR_test.phen,AFR
+AMR,target,/path/to/AMR_train,/path/to/AMR_train.phen,/path/to/AMR_tune,/path/to/AMR_tune.phen,/path/to/AMR_test,/path/to/AMR_test.phen,EUR
+EAS,target,/path/to/EAS_train,/path/to/EAS_train.phen,/path/to/EAS_tune,/path/to/EAS_tune.phen,/path/to/EAS_test,/path/to/EAS_test.phen,ASN
+SAS,target,/path/to/SAS_train,/path/to/SAS_train.phen,/path/to/SAS_tune,/path/to/SAS_tune.phen,/path/to/SAS_test,/path/to/SAS_test.phen,EUR

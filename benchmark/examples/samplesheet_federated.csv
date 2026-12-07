@@ -1,0 +1,4 @@
+pop,role,bfile_train,pheno_train,bfile_tune,pheno_tune,bfile_test,pheno_test,covar_train,covar_tune,covar_test,r1_file,gam1,maf_file,beta_file
+COHORT_EXT_A,external_source,,,,,,,,,,/path/to/COHORT_EXT_A_r1.tsv.gz,1.42e6,/path/to/COHORT_EXT_A_maf.frq,/path/to/COHORT_EXT_A_beta.bin
+COHORT_EXT_B,external_source,,,,,,,,,,/path/to/COHORT_EXT_B_r1.tsv.gz,8.95e5,,
+LOCAL_TARGET,target,/path/to/LOCAL_train,/path/to/LOCAL_train.phen,/path/to/LOCAL_tune,/path/to/LOCAL_tune.phen,/path/to/LOCAL_test,/path/to/LOCAL_test.phen,/path/to/LOCAL_train.cov,/path/to/LOCAL_tune.cov,/path/to/LOCAL_test.cov,,,,
