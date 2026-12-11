@@ -1,6 +1,6 @@
 nextflow.enable.dsl = 2
 
-include { PARSE_SAMPLESHEET; PREP_COHORT }                           from './modules/prep_cohort'
+include { PARSE_SAMPLESHEET; PREP_COHORT; PREP_EXTERNAL_SUMSTATS } from './modules/prep_cohort'
 include { BUILD_LD_LDPRED2_CHR; ASSEMBLE_LD_LDPRED2;
           BUILD_LD_MUSS_1K_CHR; ASSEMBLE_LD_MUSS_1K }                from './modules/build_ld'
 include { COMPILE_GVAMP; GVAMP_BASE_CONFIG; SELECT_GVAMP_BASE;
@@ -50,13 +50,16 @@ workflow {
     ch_rows = PARSE_SAMPLESHEET.out.cohorts_tsv
         .splitCsv(header: true, sep: '\t')
 
-    ch_local_meta = ch_rows.filter { it.role in ['target', 'source'] }
-    ch_ext_meta   = ch_rows.filter { it.role == 'external_source' }
+    ch_local_meta   = ch_rows.filter { it.role in ['target', 'source'] }
+    ch_ext_meta     = ch_rows.filter { it.role == 'external_source' }
+    ch_ext_sst_meta = ch_rows.filter { it.role == 'external_sumstats' }
 
     PREP_COHORT(ch_local_meta)
+    PREP_EXTERNAL_SUMSTATS(ch_ext_sst_meta)
     // prepped: (meta, pheno_train, pheno_tune, pheno_test, train_frq, sst_mussel, sst_prscsx, neff_txt)
-    ch_prepped = PREP_COHORT.out.prepped
-    ch_targets = ch_prepped.filter { meta, _ptr, _ptu, _pte, _frq, _sm, _sp, _ne -> meta.role == 'target' }
+    ch_prepped      = PREP_COHORT.out.prepped
+    ch_prepped_comp = ch_prepped.mix(PREP_EXTERNAL_SUMSTATS.out.prepped)
+    ch_targets      = ch_prepped.filter { meta, _ptr, _ptu, _pte, _frq, _sm, _sp, _ne -> meta.role == 'target' }
 
     // Accumulate (pop, method, test_prs_file) tuples for final benchmark evaluation
     ch_eval_prs = Channel.empty()
@@ -208,7 +211,7 @@ workflow {
             )
             ch_ld_ldpred2 = ASSEMBLE_LD_LDPRED2.out.ld_panels
         } else {
-            ch_ld_ldpred2 = ch_prepped.map { meta, _ptr, _ptu, _pte, _frq, _sm, _sp, _ne ->
+            ch_ld_ldpred2 = ch_prepped_comp.map { meta, _ptr, _ptu, _pte, _frq, _sm, _sp, _ne ->
                 def b_dir = (meta.ld_ref_ldpred2 != '.') ? meta.ld_ref_ldpred2 : (params.ldref_ldpred2_banded ?: '')
                 def k_dir = (meta.ld_ref_ldpred2_blk != '.') ? meta.ld_ref_ldpred2_blk : (params.ldref_ldpred2_blk ?: b_dir)
                 if (!b_dir) error "ERROR [${meta.pop}]: ld_mode=external with ldpred2/mussel requires ld_ref_ldpred2 or --ldref_ldpred2_banded"
@@ -216,7 +219,7 @@ workflow {
             }
         }
 
-        ch_l2_in = ch_prepped
+        ch_l2_in = ch_prepped_comp
             .map { meta, _ptr, ptu, pte, _frq, sm, _sp, _ne -> tuple(meta.pop, meta, ptu, pte, sm) }
             .join(ch_ld_ldpred2)
             .map { _pop, meta, ptu, pte, sm, ld_b, ld_k -> tuple(meta, ptu, pte, sm, ld_b, ld_k) }
@@ -250,16 +253,22 @@ workflow {
                                            : error("ERROR: --ldref_muss is required for mussel when --ld_mode external")
         }
 
-        ch_joint_muss = ch_prepped
+        ch_joint_muss = ch_prepped_comp
             .map { meta, _ptr, _ptu, _pte, _frq, sm, _sp, _ne -> tuple(meta.pop, meta, sm) }
             .join(LDPRED2_POOL.out.winner.map { meta, _b, opt -> tuple(meta.pop, opt) })
             .toSortedList { a, b -> a[0] <=> b[0] }
             .filter { it }
             .map { rows ->
+                def fallback_bf = rows.find { it[1].bfile_tune != '.' }?.getAt(1)?.bfile_tune ?: '.'
+                def bfile_tunes = rows.collect { r ->
+                    if (r[1].bfile_tune != '.') return r[1].bfile_tune
+                    if (r[1].bim_file != '.') return r[1].bim_file.replaceFirst(/\.bim$/, '')
+                    return fallback_bf
+                }
                 tuple(rows.collect { it[0] }.join(','),
                       rows.collect { it[2] },
                       rows.collect { it[3] },
-                      rows.collect { it[1].bfile_tune }.join(','))
+                      bfile_tunes.join(','))
             }
 
         MUSS_RUN_CHR(
@@ -268,7 +277,7 @@ workflow {
                 .combine(ch_ld_muss)
         )
 
-        ch_mussel_meta_all = ch_prepped
+        ch_mussel_meta_all = ch_prepped_comp
             .toSortedList { a, b -> a[0].pop <=> b[0].pop }
             .filter { it }
         ch_mussel_tgts = ch_targets
@@ -280,8 +289,8 @@ workflow {
             ch_mussel_tgts.map { rows -> rows.collect { it[0] } },
             ch_mussel_tgts.map { rows -> rows.collect { it[2] } },
             ch_mussel_tgts.map { rows -> rows.collect { it[3] } },
-            ch_mussel_meta_all.map { rows -> rows.collect { it[0].bfile_tune }.join(',') },
-            ch_mussel_meta_all.map { rows -> rows.collect { it[2].toString() }.join(',') },
+            ch_mussel_tgts.map { rows -> rows.collect { it[0].bfile_tune }.join(',') },
+            ch_mussel_tgts.map { rows -> rows.collect { it[2].toString() }.join(',') },
             ch_mussel_tgts.map { rows -> rows.collect { it[0].bfile_test }.join(',') },
             ch_mussel_tgts.map { rows -> rows.collect { it[3].toString() }.join(',') },
             MUSS_RUN_CHR.out.chr_betas.collect()
@@ -295,14 +304,16 @@ workflow {
 
     if ('prscsx' in enabled_methods) {
         ch_phis = Channel.fromList(params.prscsx_phis.split(',').collect { it.trim() }.findAll { it })
-        ch_csx_joint = ch_prepped
+        ch_csx_joint = ch_prepped_comp
             .toSortedList { a, b -> a[0].pop <=> b[0].pop }
             .filter { it }
             .map { rows ->
+                def bim_pref = rows.find { it[0].bfile_tune != '.' }?.getAt(0)?.bfile_tune
+                    ?: rows.find { it[0].bim_file != '.' }?.getAt(0)?.bim_file?.replaceFirst(/\.bim$/, '')
                 tuple(rows.collect { it[0].pop }.join(','),
                       rows.collect { it[6] },
                       rows.collect { it[7].text.trim() }.join(','),
-                      rows[0][0].bfile_tune)
+                      bim_pref)
             }
         PRSCSX_RUN_CHR(
             ch_phis.combine(ch_chroms).combine(ch_csx_joint)

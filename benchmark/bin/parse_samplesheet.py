@@ -6,6 +6,8 @@ Supports three mutually compatible cohort roles:
   - source          : local cohort with train + tune PLINK bfiles & phenotypes (acts only as TL/multi-pop source)
   - external_source : federated external summary cohort requiring ONLY (pop, role, r1_file, gam1),
                       with optional (maf_file, beta_file, bim_file) and ZERO genotypes/phenotypes.
+  - external_sumstats : summary-stats-only cohort for external competitors (requires pop, role, sumstats,
+                        plus external LD refs when ld_mode=external); ZERO individual-level genotypes/phenotypes.
 
 Outputs a normalized TSV (cohorts.tsv) with all optional columns filled ('.' if omitted).
 """
@@ -25,7 +27,7 @@ ALL_COLS = [
     "ld_ref_ldpred2", "ld_ref_ldpred2_blk", "ld_ref_muss", "ld_ref_prscsx",
     "berisa_pop",
 ]
-VALID_ROLES = {"target", "source", "external_source"}
+VALID_ROLES = {"target", "source", "external_source", "external_sumstats"}
 
 
 def check_bfile(prefix, label, pop):
@@ -114,7 +116,7 @@ def main():
                     for optf in ("covar_train", "covar_tune", "covar_test", "sumstats"):
                         if row.get(optf):
                             check_file(row[optf], optf, pop)
-            else:
+            elif role == "external_source":
                 # external_source: requires ONLY pop, role, r1_file, gam1
                 if not row.get("r1_file"):
                     sys.exit(f"ERROR [{pop}]: external_source requires 'r1_file'")
@@ -127,13 +129,21 @@ def main():
                 else:
                     if not row.get("gam1"):
                         row["gam1"] = "1.0e5"
+            else:
+                # external_sumstats: requires ONLY pop, role, sumstats (+ optional bim_file)
+                if not row.get("sumstats"):
+                    sys.exit(f"ERROR [{pop}]: external_sumstats requires 'sumstats'")
+                if not args.stub:
+                    check_file(row["sumstats"], "sumstats", pop)
+                    if row.get("bim_file"):
+                        check_file(row["bim_file"], "bim_file", pop)
 
             norm = {c: (row.get(c, "").strip() or ".") for c in ALL_COLS}
             norm["role"] = role
             rows.append(norm)
 
     n_tgt = sum(1 for r in rows if r["role"] == "target")
-    n_src_any = len(rows)
+    n_src_any = sum(1 for r in rows if r["role"] in ("target", "source", "external_source"))
     if n_tgt < 1:
         sys.exit("ERROR: samplesheet must define at least 1 row with role=target")
     if "superstack" in methods and n_src_any < 2:

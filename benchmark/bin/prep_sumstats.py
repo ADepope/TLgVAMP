@@ -49,8 +49,8 @@ def parse_plink2_afreq_exact(plink2, bfile, out_frq, threads):
 def main():
     ap = argparse.ArgumentParser(description="Prepare .frq and GWAS summary stats (auto or user-supplied).")
     ap.add_argument("--plink2", default="plink2")
-    ap.add_argument("--bfile-train", required=True)
-    ap.add_argument("--pheno-train", required=True)
+    ap.add_argument("--bfile-train", default=".")
+    ap.add_argument("--pheno-train", default=".")
     ap.add_argument("--sumstats", default=".")
     ap.add_argument("--out-frq", required=True)
     ap.add_argument("--out-mussel", required=True)
@@ -59,7 +59,13 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     args = ap.parse_args()
 
-    parse_plink2_afreq_exact(args.plink2, args.bfile_train, args.out_frq, args.threads)
+    has_train = bool(args.bfile_train and args.bfile_train not in (".", "-"))
+    if has_train:
+        parse_plink2_afreq_exact(args.plink2, args.bfile_train, args.out_frq, args.threads)
+    else:
+        os.makedirs(os.path.dirname(args.out_frq) or ".", exist_ok=True)
+        with open(args.out_frq, "w") as fout:
+            fout.write("CHR SNP A1 A2 MAF NCHROBS\n")
 
     has_sst = bool(args.sumstats and args.sumstats not in (".", "-"))
     if has_sst:
@@ -68,17 +74,16 @@ def main():
         if {"rsid", "chr", "a1", "a0", "beta", "beta_se", "n_eff"}.issubset(cols_l):
             m_df = df[[cols_l[k] for k in ("rsid", "chr", "a1", "a0", "beta", "beta_se", "n_eff")]].copy()
             m_df.columns = ["rsid", "chr", "a1", "a0", "beta", "beta_se", "n_eff"]
-            from math import erfc, sqrt
-            z = (m_df["beta"] / m_df["beta_se"]).abs().values
-            pvals = [max(1e-300, erfc(v / sqrt(2.0))) for v in z]
             c_df = pd.DataFrame({
                 "SNP": m_df["rsid"],
                 "A1": m_df["a1"],
                 "A2": m_df["a0"],
                 "BETA": m_df["beta"],
-                "P": pvals,
+                "SE": m_df["beta_se"],
             })
         elif {"snp", "a1", "a2", "beta", "p"}.issubset(cols_l):
+            if not has_train:
+                sys.exit("ERROR: SNP/A1/A2/BETA/P sumstats without --bfile-train lacks chr and N_eff")
             bim = pd.read_csv(args.bfile_train + ".bim", sep=r"\s+", header=None,
                               names=["chr", "snp", "cm", "bp", "ba1", "ba2"])[["snp", "chr"]]
             n_val = sum(1 for _ in open(args.bfile_train + ".fam"))
@@ -96,6 +101,8 @@ def main():
         else:
             sys.exit(f"ERROR: unrecognized sumstats columns in {args.sumstats}: {list(df.columns)}")
     else:
+        if not has_train or not args.pheno_train or args.pheno_train in (".", "-"):
+            sys.exit("ERROR: either --sumstats or (--bfile-train and --pheno-train) is required")
         with tempfile.TemporaryDirectory() as tmp:
             pre = os.path.join(tmp, "gwas")
             ph_hdr = os.path.join(tmp, "ph.txt")
@@ -125,7 +132,7 @@ def main():
                 "beta": g["BETA"], "beta_se": g["SE"], "n_eff": g["OBS_CT"].astype(int),
             })
             c_df = pd.DataFrame({
-                "SNP": g["ID"], "A1": g["A1"], "A2": a0, "BETA": g["BETA"], "P": g["P"],
+                "SNP": g["ID"], "A1": g["A1"], "A2": a0, "BETA": g["BETA"], "SE": g["SE"],
             })
 
     for p in (args.out_mussel, args.out_prscsx, args.out_neff):

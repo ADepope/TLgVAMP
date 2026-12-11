@@ -3,9 +3,13 @@
 import argparse
 import os
 import sys
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+except Exception as exc:
+    plt = None
+    sys.stderr.write(f"WARNING: matplotlib unavailable ({exc}); skipping built-in plots\n")
 import numpy as np
 import pandas as pd
 
@@ -121,44 +125,45 @@ def main():
     pair_df = pd.DataFrame(pair_rows)
     pair_df.to_csv(os.path.join(args.outdir, "boot_paired.csv"), index=False)
 
-    # Bar plot of test R2 per target x method
-    piv = ci_df.pivot(index="pop", columns="method", values="R2")
-    order_m = [m for m in STYLE if m in piv.columns] + [m for m in piv.columns if m not in STYLE]
-    piv = piv[order_m]
-    fig, ax = plt.subplots(figsize=(max(6.0, 2.2 * len(piv)), 4.2))
-    x = np.arange(len(piv.index))
-    w = 0.8 / max(1, len(order_m))
-    for k, m in enumerate(order_m):
-        col = STYLE.get(m, ("#444444", "o"))[0]
-        ax.bar(x + (k - (len(order_m) - 1) / 2.0) * w, piv[m].values, width=w, label=m, color=col)
-    ax.set_xticks(x, piv.index)
-    ax.set_ylabel("Test R²")
-    ax.set_title("Multi-ancestry PRS Benchmark: Test R² by Target Cohort")
-    ax.legend(frameon=False, ncol=min(4, len(order_m)))
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(os.path.join(args.outdir, "benchmark_r2.png"), dpi=220, bbox_inches="tight")
-    plt.close(fig)
-
-    if len(pair_df) > 0:
-        fig, ax = plt.subplots(figsize=(7.0, max(3.0, 0.48 * len(pair_df))))
-        y_pos = np.arange(len(pair_df))
-        lbls = [f"{r['pop']} vs {r['competitor']}" for _, r in pair_df.iterrows()]
-        cols = ["#2a78d6" if s == "win" else ("#eb6834" if s == "loss" else "#777777") for s in pair_df["sig"]]
-        ax.axvline(0.0, color="#555555", ls="--", lw=1.0)
-        for i, (_, r) in enumerate(pair_df.iterrows()):
-            ax.errorbar(r["delta_R2"], i, xerr=[[r["delta_R2"] - r["ci_lo"]], [r["ci_hi"] - r["delta_R2"]]],
-                        fmt="*", color=cols[i], ms=8, capsize=3, elinewidth=1.6)
-        ax.set_yticks(y_pos, lbls)
-        ax.invert_yaxis()
-        ax.set_xlabel("Paired ΔR² (Super-stack minus Competitor, 95% bootstrap CI)")
-        ax.set_title("Head-to-Head Paired Comparison: Super-stack")
+    if plt is not None:
+        # Bar plot of test R2 per target x method
+        piv = ci_df.pivot(index="pop", columns="method", values="R2")
+        order_m = [m for m in STYLE if m in piv.columns] + [m for m in piv.columns if m not in STYLE]
+        piv = piv[order_m]
+        fig, ax = plt.subplots(figsize=(max(6.0, 2.2 * len(piv)), 4.2))
+        x = np.arange(len(piv.index))
+        w = 0.8 / max(1, len(order_m))
+        for k, m in enumerate(order_m):
+            col = STYLE.get(m, ("#444444", "o"))[0]
+            ax.bar(x + (k - (len(order_m) - 1) / 2.0) * w, piv[m].values, width=w, label=m, color=col)
+        ax.set_xticks(x, piv.index)
+        ax.set_ylabel("Test R²")
+        ax.set_title("Multi-ancestry PRS Benchmark: Test R² by Target Cohort")
+        ax.legend(frameon=False, ncol=min(4, len(order_m)))
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         fig.tight_layout()
-        fig.savefig(os.path.join(args.outdir, "paired_vs_superstack.png"), dpi=220, bbox_inches="tight")
+        fig.savefig(os.path.join(args.outdir, "benchmark_r2.png"), dpi=220, bbox_inches="tight")
         plt.close(fig)
+
+        if len(pair_df) > 0:
+            fig, ax = plt.subplots(figsize=(7.0, max(3.0, 0.48 * len(pair_df))))
+            y_pos = np.arange(len(pair_df))
+            lbls = [f"{r['pop']} vs {r['competitor']}" for _, r in pair_df.iterrows()]
+            cols = ["#2a78d6" if s == "win" else ("#eb6834" if s == "loss" else "#777777") for s in pair_df["sig"]]
+            ax.axvline(0.0, color="#555555", ls="--", lw=1.0)
+            for i, (_, r) in enumerate(pair_df.iterrows()):
+                ax.errorbar(r["delta_R2"], i, xerr=[[r["delta_R2"] - r["ci_lo"]], [r["ci_hi"] - r["delta_R2"]]],
+                            fmt="*", color=cols[i], ms=8, capsize=3, elinewidth=1.6)
+            ax.set_yticks(y_pos, lbls)
+            ax.invert_yaxis()
+            ax.set_xlabel("Paired ΔR² (Super-stack minus Competitor, 95% bootstrap CI)")
+            ax.set_title("Head-to-Head Paired Comparison: Super-stack")
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            fig.tight_layout()
+            fig.savefig(os.path.join(args.outdir, "paired_vs_superstack.png"), dpi=220, bbox_inches="tight")
+            plt.close(fig)
 
     print("Evaluation complete:\n", sum_df.to_string(index=False))
 

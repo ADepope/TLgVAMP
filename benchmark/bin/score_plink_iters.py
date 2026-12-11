@@ -44,7 +44,7 @@ def run_plink_score(plink2, bfile, score_file, out_prefix, threads):
     cmd = [
         plink2, "--threads", str(threads),
         "--bfile", bfile,
-        "--score", score_file, "1", "2", "3", "header-read", "cols=+scoresums,-scoreavgs",
+        "--score", score_file, "1", "2", "3", "header-read", "cols=+scoresums,-scoreavgs,-phenos",
         "--out", out_prefix,
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -58,7 +58,7 @@ def run_plink_score(plink2, bfile, score_file, out_prefix, threads):
         i_iid = 1 if len(hdr) > 1 and "IID" in hdr[1] else 0
         i_sum = -1
         for k, col in enumerate(hdr):
-            if col.endswith("_SUM"):
+            if col.endswith("_SUM") and col != "NAMED_ALLELE_DOSAGE_SUM":
                 i_sum = k
                 break
         for line in fh:

@@ -39,19 +39,20 @@ rows <- list(); best_fit <- NULL; best_r2 <- -1; best_te_df <- NULL
 for (phi in phis) {
   tag <- if (phi == "auto") "phiauto" else sprintf("phi%.0e", as.numeric(phi))
   tag <- sub("e([+-])([0-9])$", "e\\10\\2", tag)
+  tag_re <- gsub("\\+", "\\\\+", tag)
   d_tu <- data.frame(id = names(ph_tu), y = as.numeric(ph_tu), stringsAsFactors = FALSE)
   d_te <- data.frame(id = names(ph_te), y = as.numeric(ph_te), stringsAsFactors = FALSE)
   keep <- character(0)
 
   for (p in pops) {
-    fs <- list.files(opt$`eff-dir`, pattern = sprintf("_%s_pst_eff_.*_%s_chr[0-9]+\\.txt$", p, tag), full.names = TRUE)
+    fs <- list.files(opt$`eff-dir`, pattern = sprintf("_%s_pst_eff_.*_%s_chr[0-9]+\\.txt$", p, tag_re), full.names = TRUE)
     if (!length(fs)) next
     cat_f <- file.path(tmp, sprintf("%s_%s_all.txt", p, tag))
     writeLines(unlist(lapply(fs, readLines)), cat_f)
     for (set in c("tu", "te")) {
       bf <- if (set == "tu") opt$`bfile-tune` else opt$`bfile-test`
       op <- file.path(tmp, sprintf("%s_%s_%s", p, tag, set))
-      rc <- system(sprintf("%s --threads %d --bfile %s --score %s 2 4 6 cols=+scoresums,-scoreavgs --out %s >/dev/null 2>&1",
+      rc <- system(sprintf("%s --threads %d --bfile %s --score %s 2 4 6 cols=+scoresums,-scoreavgs,-phenos --out %s >/dev/null 2>&1",
                            shQuote(opt$plink2), opt$threads, shQuote(bf), shQuote(cat_f), shQuote(op)))
       stopifnot(rc == 0L)
       s <- fread(paste0(op, ".sscore"), data.table = FALSE)
@@ -60,6 +61,7 @@ for (phi in phis) {
     }
     if (sd(d_tu[[p]], na.rm = TRUE) > 0 && sd(d_te[[p]], na.rm = TRUE) > 0) keep <- c(keep, p)
   }
+  stopifnot(length(keep) > 0L)
   d_tu <- d_tu[complete.cases(d_tu[, c("y", keep)]), , drop = FALSE]
   d_te <- d_te[complete.cases(d_te[, c("y", keep)]), , drop = FALSE]
   fit <- lm(as.formula(paste("y ~", paste(keep, collapse = " + "))), data = d_tu)

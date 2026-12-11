@@ -10,7 +10,7 @@ process EVALUATE_BENCHMARK {
     path "summary.csv", emit: summary_csv
     path "boot_ci.csv", emit: boot_ci
     path "boot_paired.csv", emit: boot_paired
-    path "benchmark_r2.png", emit: plot_r2
+    path "benchmark_r2.png", optional: true, emit: plot_r2
     path "paired_vs_superstack.png", optional: true, emit: plot_paired
 
     script:

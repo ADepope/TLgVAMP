@@ -73,7 +73,11 @@ for (l in seq_len(L)) {
   in_blk <- which(block_id == l)
   if (length(in_blk) == 0L) next
   g_cols <- keep_local[in_blk]
-  R <- matrix(as.numeric(big_cor(G, ind.col = g_cols)[]), nrow = length(g_cols), ncol = length(g_cols))
+  if (length(g_cols) == 1L) {
+    R <- matrix(1.0, nrow = 1L, ncol = 1L)
+  } else {
+    R <- matrix(as.numeric(big_cor(G, ind.col = g_cols)[]), nrow = length(g_cols), ncol = length(g_cols))
+  }
   R[!is.finite(R)] <- 1.0
   diag(R) <- 1.0
   if (nrow(R) > 1L) {

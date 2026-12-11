@@ -27,6 +27,7 @@ process LDPRED2_POOL {
         --bfile-test "${bte}" \
         --pheno-test "${pheno_test}" \
         --plink2 '${params.plink2}' \
+        --chroms '${params.chroms}' \
         --ncores ${task.cpus} \
         --outdir .
     """
@@ -64,6 +65,7 @@ process WEIGHTED_LDPRED2 {
         --bfile-test "${meta.bfile_test}" \
         --pheno-test "${pheno_test}" \
         --plink2 '${params.plink2}' \
+        --chroms '${params.chroms}' \
         --ncores ${task.cpus} \
         --outdir .
     """

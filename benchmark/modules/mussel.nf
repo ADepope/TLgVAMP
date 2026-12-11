@@ -15,7 +15,7 @@ process MUSS_RUN_CHR {
     """
     if [ -z "${pkg}" ]; then echo "ERROR: --mussel_pkg required for muss/mussel"; exit 1; fi
     mkdir -p muss_out
-    Rscript "${pkg}/R/MUSS.R" \
+    run_muss_chr.R \
         --PATH_package "${pkg}" \
         --PATH_LDref "${ldref_muss}" \
         --PATH_out muss_out \
@@ -58,6 +58,8 @@ process MUSSEL_ENSEMBLE_AND_SCORE {
     script:
     def pkg = params.mussel_pkg ?: ''
     def tgts_csv = target_metas.collect { it.pop }.join(',')
+    def staged_ph_tu = target_metas.collect { "${it.pop}_tune.pheno" }.join(',')
+    def staged_ph_te = target_metas.collect { "${it.pop}_test_pheno_out" }.join(',')
     def score_cmds = target_metas.collect { m ->
         """
         score_muss_weighted.R \
@@ -65,7 +67,7 @@ process MUSSEL_ENSEMBLE_AND_SCORE {
             --pops "${pops_csv}" \
             --muss-out muss_work \
             --pheno-tune "${m.pop}_tune.pheno" \
-            --pheno-test "${m.pop}_test.pheno" \
+            --pheno-test "${m.pop}_test_pheno_out" \
             --outdir .
         """
     }.join('\n')
@@ -75,19 +77,19 @@ process MUSSEL_ENSEMBLE_AND_SCORE {
     for f in ${all_chr_betas}; do
         cp -L "\$f" "muss_work/tmp/MUSS_beta_in_all_settings_bychrom/\$(basename \$f)"
     done
-    Rscript "${pkg}/R/MUSSEL_custom.R" \
+    run_mussel_ensemble.R \
         --PATH_package "${pkg}" \
         --PATH_out muss_work \
         --PATH_plink '${params.plink2}' \
         --pop "${pops_csv}" \
         --target_pop "${tgts_csv}" \
-        --chrom "${params.chroms.replace('..', '-')}" \
+        --chrom "${params.chroms.toString().replace('..', '-')}" \
         --bfile_tuning "${bfile_tunes_csv}" \
-        --pheno_tuning "${pheno_tunes_csv}" \
+        --pheno_tuning "${staged_ph_tu}" \
         --trait_type continuous \
         --testing TRUE \
         --bfile_testing "${bfile_tests_csv}" \
-        --pheno_testing "${pheno_tests_csv}" \
+        --pheno_testing "${staged_ph_te}" \
         --NCORES ${task.cpus}
     ${score_cmds}
     # Clean large per-chromosome intermediate beta files immediately

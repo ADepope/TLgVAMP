@@ -104,7 +104,52 @@ process PREP_COHORT {
     printf "1 1 0.1\\n" > "${meta.pop}_test_pheno_out"
     printf "CHR SNP A1 A2 MAF NCHROBS\\n1 rs1 A G 0.2 100\\n" > "${meta.pop}_train.frq"
     printf "rsid\\tchr\\ta1\\ta0\\tbeta\\tbeta_se\\tn_eff\\nrs1\\t1\\tA\\tG\\t0.01\\t0.02\\t1000\\n" > "${meta.pop}_sumstats.mussel"
-    printf "SNP\\tA1\\tA2\\tBETA\\tP\\nrs1\\tA\\tG\\t0.01\\t0.5\\n" > "${meta.pop}_sumstats.prscsx"
+    printf "SNP\\tA1\\tA2\\tBETA\\tSE\\nrs1\\tA\\tG\\t0.01\\t0.02\\n" > "${meta.pop}_sumstats.prscsx"
     printf "1000\\n" > "${meta.pop}_neff.txt"
+    """
+}
+
+process PREP_EXTERNAL_SUMSTATS {
+    label 'process_tiny'
+    tag "${meta.pop}"
+
+    input:
+    val meta
+
+    output:
+    tuple val(meta),
+          path("${meta.pop}_train.pheno"),
+          path("${meta.pop}_tune.pheno"),
+          path("${meta.pop}_test_pheno_out"),
+          path("${meta.pop}_train.frq"),
+          path("${meta.pop}_sumstats.mussel"),
+          path("${meta.pop}_sumstats.prscsx"),
+          path("${meta.pop}_neff.txt"),
+          emit: prepped
+
+    script:
+    """
+    : > "${meta.pop}_train.pheno"
+    : > "${meta.pop}_tune.pheno"
+    : > "${meta.pop}_test_pheno_out"
+    prep_sumstats.py \
+        --sumstats "${meta.sumstats}" \
+        --bfile-train "." \
+        --pheno-train "." \
+        --out-frq "${meta.pop}_train.frq" \
+        --out-mussel "${meta.pop}_sumstats.mussel" \
+        --out-prscsx "${meta.pop}_sumstats.prscsx" \
+        --out-neff "${meta.pop}_neff.txt"
+    """
+
+    stub:
+    """
+    : > "${meta.pop}_train.pheno"
+    : > "${meta.pop}_tune.pheno"
+    : > "${meta.pop}_test_pheno_out"
+    printf "CHR SNP A1 A2 MAF NCHROBS\\n" > "${meta.pop}_train.frq"
+    printf "rsid\\tchr\\ta1\\ta0\\tbeta\\tbeta_se\\tn_eff\\nrs1\\t1\\tA\\tG\\t0.01\\t0.02\\t50000\\n" > "${meta.pop}_sumstats.mussel"
+    printf "SNP\\tA1\\tA2\\tBETA\\tSE\\nrs1\\tA\\tG\\t0.01\\t0.02\\n" > "${meta.pop}_sumstats.prscsx"
+    printf "50000\\n" > "${meta.pop}_neff.txt"
     """
 }
