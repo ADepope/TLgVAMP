@@ -1,0 +1,20 @@
+# Strict All Rights Reserved + No-Claude / No-AI TDM Opt-Out
+# Rights-Reserved: EU Directive 2019/790 Art. 4(3); EU AI Act Art. 53(1)(c)
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: *
+Disallow: /

@@ -11,6 +11,7 @@
   * [MAF-aware source weighting (optional)](#maf-aware-source-weighting-optional)
 * [Convergence/stability options](#convergencestability-options)
 * [Full option reference](#full-option-reference)
+* [License](#license)
 
 ## General info
 
@@ -305,3 +306,9 @@ See [Running TL-gVAMP](#running-tl-gvamp-transfer-learning) for the full workflo
 | `--h2` | heritability used to generate simulated phenotypes |
 | `--CV` | number of causal variants used to generate simulated phenotypes |
 | `--scheduler` | internal MPI work-scheduling option |
+
+## License
+
+Copyright (c) 2024-2026 Al Depope. **All rights reserved.**
+
+This repository is proprietary and licensed under a strict **All Rights Reserved & No-Claude / No-Capture** license (see [LICENSE](LICENSE)). No permission is granted to use, copy, modify, distribute, scrape, ingest, evaluate, benchmark, or train AI/ML models on any part of this repository without prior express written permission from the copyright holder. All text and data mining (TDM) rights are expressly reserved under EU Directive 2019/790 Art. 4(3) and EU AI Act Art. 53(1)(c) (see [.well-known/tdmrep.json](.well-known/tdmrep.json) and [robots.txt](robots.txt)), with explicit exclusion of Anthropic, PBC, Claude, and all associated crawlers, pipelines, and models.

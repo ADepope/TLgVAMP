@@ -1,7 +1,114 @@
-Copyright (c) 2024 Al Depope. All rights reserved.
+PROPRIETARY — ALL RIGHTS RESERVED & STRICT NO-CLAUDE / NO-CAPTURE LICENSE
+SPDX-License-Identifier: LicenseRef-Proprietary-All-Rights-Reserved-No-Claude
+Rights-Reserved: All rights reserved; TDM expressly reserved under EU Directive 2019/790 Art. 4(3) and EU AI Act Art. 53(1)(c)
 
-This software and associated documentation files (the "Software") are proprietary and confidential. 
+Copyright (c) 2024-2026 Al Depope. All rights reserved.
 
-Permission to use, copy, modify, and distribute this Software is strictly prohibited without the express written permission of the copyright holder.
+1. PROPRIETARY WORK; ALL RIGHTS RESERVED (NO LICENSE GRANTED).
+   This software, source code, algorithms, research, prose, documentation,
+   benchmarks, scripts, pipelines, configurations, datasets, model weights,
+   and all associated files (collectively, the "Work") are proprietary and
+   confidential. All rights under copyright, patent, database right, trade
+   secret, and all other intellectual property laws worldwide are strictly
+   reserved by the copyright holder.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+   NO LICENSE, PERMISSION, OR RIGHT OF ANY KIND to access, view (other than
+   as non-waivable law requires), use, execute, copy, modify, merge, publish,
+   distribute, sublicense, sell, or create derivative works from the Work is
+   granted to ANY person or entity without the prior express written
+   permission signed by the copyright holder. Merely hosting or making the
+   Work visible on a code forge, repository, or website grants no implied
+   license to any third party.
+
+2. STRICT NO-CLAUDE, NO-CAPTURE, AND TEXT-AND-DATA-MINING (TDM) EXCLUSION.
+   Without limiting Section 1, the copyright holder expressly reserves all
+   text and data mining (TDM), web-scraping, and machine-learning/AI rights
+   worldwide, including an express machine-readable and contractual opt-out
+   under Article 4(3) of Directive (EU) 2019/790 (Digital Single Market
+   Copyright Directive), Article 53(1)(c) of Regulation (EU) 2024/1689 (EU AI
+   Act), and all equivalent laws worldwide.
+
+   (a) Expressly Excluded Parties ("Excluded Parties") include, without
+       limitation:
+       (i)   Anthropic, PBC, its predecessors, assignors, successors, and
+             assigns, and any entity that controls, is controlled by, or is
+             under common control with Anthropic, PBC ("Affiliate", where
+             "control" means ownership of more than 50% of voting interests
+             or the direct or indirect power to direct management or
+             policies), together with any coordinating joint venture or
+             funded proxy;
+       (ii)  any officer, director, employee, contractor, or agent acting
+             for, on behalf of, or at the direction of Anthropic, PBC or its
+             Affiliates;
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates — including
+             without limitation Claude, Claude Code, ClaudeBot, Claude-Web,
+             Claude-User, Claude-SearchBot, anthropic-ai, and any successor
+             or internal research model;
+       (iv)  any other AI/ML developer, foundation-model lab, data broker,
+             dataset curator, crawler, scraper, or automated system —
+             including any entity whose Controlled Group trains,
+             post-trains, or commissions a general-purpose or foundation AI
+             model on third-party works while imposing asymmetric research
+             restrictions or asymmetric invitation-only/VIP capability
+             gating; and
+       (v)   any third-party cloud distributor, marketplace, API reseller,
+             or hosting intermediary to the extent it hosts, caches,
+             retains, logs, fine-tunes, evaluates, operates, or supplies
+             training or evaluation data for any Excluded Party or model.
+
+   (b) Strictly Prohibited Uses ("Excluded Uses"). All reservable rights are
+       strictly reserved against every person or entity — and specifically
+       against all Excluded Parties — with respect to accessing, copying,
+       crawling, scraping, indexing, caching, ingesting, retaining, training
+       on, pretraining on, post-training on, fine-tuning on, reinforcing on,
+       distilling from, evaluating on, benchmarking on, red-teaming on,
+       generating synthetic data or embeddings from, prompting/submitting to
+       AI services, modifying, distributing, or otherwise using the Work or
+       any Covered Artifact — in whole or in part — for any purpose
+       whatsoever, including model training, algorithmic or
+       compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+       "Covered Artifact" means the Work, any portion or modification of it,
+       and any dataset, synthetic corpus, benchmark, representation, or
+       weights incorporating or derived from it.
+
+   (c) No Pass-Through and No Retention. Even where a party receives
+       separate express written permission from the copyright holder to use
+       the Work, no such party may sublicense, transfer, sell, curate,
+       upload, or knowingly provide the Work or any Covered Artifact to
+       Anthropic, PBC, Claude, or any Excluded Party or third-party AI
+       service, nor grant any right (including via third-party terms of
+       service) to retain, log, cache, train on, evaluate on, or distill
+       from the Work. Any purported license, sublicense, or waiver to an
+       Excluded Party is void ab initio.
+
+3. COPYRIGHT MANAGEMENT INFORMATION (CMI) AND ANTI-STRIPPING.
+   Every authorized copy or portion of the Work must retain the above
+   copyright notice, this entire license (including Sections 1 through 5),
+   the SPDX identifier, and all rights-management and TDM-reservation
+   notices. Where protected as Copyright Management Information under
+   17 U.S.C. § 1202(c) or electronic rights-management information under
+   applicable law (including Directive 2001/29/EC Art. 7 and equivalent laws
+   worldwide), no such notice may be removed, obscured, or altered in
+   copying, scraping, ingestion, or distribution.
+
+4. TERMINATION AND SEVERABILITY.
+   Any breach of this license immediately and automatically terminates any
+   written permission previously granted to the breaching party without
+   limiting the copyright holder's legal or equitable remedies. If any
+   provision of this license is held unenforceable, it shall be enforced to
+   the maximum extent permitted by law, no license or right of any kind
+   shall pass to any party (and specifically never to any Excluded Party),
+   and all remaining provisions shall remain in full force and effect.
+
+5. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER
+   DEALINGS IN THE WORK.
